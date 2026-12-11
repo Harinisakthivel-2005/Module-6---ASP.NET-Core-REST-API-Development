@@ -1,19 +1,36 @@
+
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Serilog
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File(
+        "logs/student-api-.txt",
+        rollingInterval: RollingInterval.Day
+    )
+    .CreateLogger();
+
+// Connect Serilog with ASP.NET Core
+builder.Host.UseSerilog();
 
 // Register Controller support
 builder.Services.AddControllers();
 
-// Generate the OpenAPI (JSON) description of our API
+// Generate OpenAPI description
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Log HTTP requests
+app.UseSerilogRequestLogging();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();   // serves /openapi/v1.json
+    app.MapOpenApi();
 
-    // Simple Swagger UI page at /swagger (no NuGet package needed;
-    // it loads the Swagger UI files from a CDN, so internet is required).
     app.MapGet("/swagger", () => Results.Content("""
         <!DOCTYPE html>
         <html>
@@ -36,6 +53,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthorization();
 
-app.MapControllers();   // connects URLs to controller methods
+app.MapControllers();
 
 app.Run();
