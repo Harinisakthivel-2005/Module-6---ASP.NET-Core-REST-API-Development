@@ -1,0 +1,31 @@
+@host = http://localhost:5123
+
+### Get all students
+GET {{host}}/api/students
+
+### Get student by id
+GET {{host}}/api/students/1
+
+### Get student that does not exist (404)
+GET {{host}}/api/students/99
+
+### Add a student (201)
+POST {{host}}/api/students
+Content-Type: application/json
+
+{
+  "name": "Divya Lakshmi",
+  "department": "Information Technology"
+}
+
+### Invalid student (400)
+POST {{host}}/api/students
+Content-Type: application/json
+
+{
+  "name": "",
+  "department": ""
+}
+
+### Delete a student (200, then 404 if repeated)
+DELETE {{host}}/api/students/2
